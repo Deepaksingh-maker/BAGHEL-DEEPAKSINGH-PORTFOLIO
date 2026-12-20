@@ -6,6 +6,8 @@ import { AlertCircle, ArrowUp, ArrowUpRight, Check, Copy, Loader2, Mail, Send } 
 import { siteConfig } from '@/data/siteConfig'
 import { scrollToSection } from '@/lib/scroll'
 
+const WEB3FORMS_PUBLIC_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || ''
+
 export function EditorialContact() {
   const [copied, setCopied] = useState(false)
   const [name, setName] = useState('')
@@ -35,6 +37,44 @@ export function EditorialContact() {
     const timeoutId = setTimeout(() => controller.abort(), 15000)
 
     try {
+      if (WEB3FORMS_PUBLIC_KEY) {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            access_key: WEB3FORMS_PUBLIC_KEY,
+            subject: `Portfolio Inquiry from ${trimmedName}`,
+            from_name: trimmedName,
+            replyto: trimmedEmail,
+            name: trimmedName,
+            email: trimmedEmail,
+            message: trimmedMessage,
+          }),
+        })
+
+        const data = (await response.json().catch(() => null)) as {
+          success?: boolean
+          message?: string
+        } | null
+
+        if (response.ok && data?.success) {
+          setStatus('sent')
+          setFeedback(`Delivered to ${siteConfig.email}. I will reply to ${trimmedEmail} soon.`)
+          setName('')
+          setEmail('')
+          setMessage('')
+          return
+        }
+
+        setStatus('error')
+        setFeedback(data?.message || 'Unable to send message right now. Please try again.')
+        return
+      }
+
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
