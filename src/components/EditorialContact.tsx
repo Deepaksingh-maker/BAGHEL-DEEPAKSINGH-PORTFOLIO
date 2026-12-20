@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
 import { AlertCircle, ArrowUp, ArrowUpRight, Check, Copy, Loader2, Mail, Send } from 'lucide-react'
 import { siteConfig } from '@/data/siteConfig'
 import { scrollToSection } from '@/lib/scroll'
@@ -12,38 +13,10 @@ export function EditorialContact() {
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [feedback, setFeedback] = useState('')
-  const [directReady, setDirectReady] = useState<boolean | null>(null)
-
-  useEffect(() => {
-    let active = true
-    fetch('/api/contact')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { configured?: boolean } | null) => {
-        if (active && data && typeof data.configured === 'boolean') {
-          setDirectReady(data.configured)
-        }
-      })
-      .catch(() => {
-        if (active) setDirectReady(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
 
   const trimmedName = name.trim()
   const trimmedEmail = email.trim()
   const trimmedMessage = message.trim()
-  const mailSubject = encodeURIComponent(
-    trimmedName ? `Portfolio Inquiry from ${trimmedName}` : 'Portfolio Inquiry',
-  )
-  const mailBody = encodeURIComponent(
-    `Name: ${trimmedName || '-'}\nEmail: ${trimmedEmail || '-'}\n\n${trimmedMessage}`,
-  )
-  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-    siteConfig.email,
-  )}&su=${mailSubject}&body=${mailBody}`
-  const mailtoUrl = `mailto:${siteConfig.email}?subject=${mailSubject}&body=${mailBody}`
 
   const handleCopy = () => {
     navigator.clipboard.writeText(siteConfig.email)
@@ -54,31 +27,6 @@ export function EditorialContact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!trimmedName || !trimmedEmail || !trimmedMessage || status === 'sending') return
-
-    // If no background email gateway key is configured yet, launch Gmail compose synchronously on user click
-    if (directReady === false) {
-      try {
-        if (typeof navigator !== 'undefined' && 'sendBeacon' in navigator) {
-          const blob = new Blob(
-            [JSON.stringify({ name: trimmedName, email: trimmedEmail, message: trimmedMessage })],
-            { type: 'application/json' },
-          )
-          navigator.sendBeacon('/api/contact', blob)
-        }
-      } catch {
-        // Non-blocking backup log only
-      }
-
-      window.open(gmailComposeUrl, '_blank', 'noopener,noreferrer')
-      setStatus('sent')
-      setFeedback(
-        `Opened Gmail compose addressed to ${siteConfig.email}. Click Send inside the Gmail tab to finish delivering your message.`,
-      )
-      setName('')
-      setEmail('')
-      setMessage('')
-      return
-    }
 
     setStatus('sending')
     setFeedback('')
@@ -118,13 +66,11 @@ export function EditorialContact() {
       setStatus('error')
       setFeedback(
         data?.message ||
-          `Click "Send via Gmail Web" below to deliver straight to ${siteConfig.email}.`,
+          `Unable to send automatically right now. Please try again shortly.`,
       )
     } catch {
       setStatus('error')
-      setFeedback(
-        `Server timed out or is restarting. Click "Send via Gmail Web" below to send straight to ${siteConfig.email}.`,
-      )
+      setFeedback(`Connection timed out. Please try sending again in a moment.`)
     } finally {
       clearTimeout(timeoutId)
     }
@@ -225,12 +171,30 @@ export function EditorialContact() {
             </div>
 
             {status === 'sent' ? (
-              <div className="rounded-xl border border-[#ff3b1d]/40 bg-[#ff3b1d]/10 p-6 text-center font-mono text-xs space-y-3">
-                <Check className="h-5 w-5 text-[#ff3b1d] mx-auto" />
-                <div className="font-bold text-white">
-                  {directReady ? 'MESSAGE DELIVERED' : 'GMAIL COMPOSE OPENED'}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="rounded-xl border border-[#ff3b1d]/40 bg-[#ff3b1d]/10 p-7 text-center font-mono text-xs space-y-4"
+              >
+                <div className="relative mx-auto flex h-12 w-12 items-center justify-center">
+                  <motion.span
+                    initial={{ scale: 0.6, opacity: 0.9 }}
+                    animate={{ scale: 1.75, opacity: 0 }}
+                    transition={{ duration: 1.3, repeat: Infinity, ease: 'easeOut' }}
+                    className="absolute inset-0 rounded-full border border-[#ff3b1d]"
+                  />
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 20, delay: 0.1 }}
+                    className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#ff3b1d] text-white shadow-[0_0_24px_rgba(255,59,29,0.6)]"
+                  >
+                    <Check className="h-5 w-5" />
+                  </motion.div>
                 </div>
-                <p className="text-zinc-300">{feedback}</p>
+                <div className="font-bold tracking-widest text-sm text-white">MESSAGE SENT</div>
+                <p className="text-zinc-300 leading-relaxed">{feedback}</p>
                 <button
                   type="button"
                   onClick={() => {
@@ -241,7 +205,7 @@ export function EditorialContact() {
                 >
                   Send another message
                 </button>
-              </div>
+              </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 font-mono text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -275,30 +239,16 @@ export function EditorialContact() {
                 />
 
                 {status === 'error' && (
-                  <div className="rounded-lg border border-[#ff3b1d]/40 bg-[#ff3b1d]/10 p-3.5 text-zinc-200 space-y-2.5">
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="rounded-lg border border-[#ff3b1d]/40 bg-[#ff3b1d]/10 p-3.5 text-zinc-200"
+                  >
                     <div className="flex items-start gap-2">
                       <AlertCircle className="h-4 w-4 text-[#ff3b1d] shrink-0 mt-0.5" />
                       <p className="leading-relaxed">{feedback}</p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      <a
-                        href={gmailComposeUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-bold text-black hover:bg-[#ff3b1d] hover:text-white transition-colors"
-                      >
-                        <span>Send via Gmail Web</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
-                      <a
-                        href={mailtoUrl}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-zinc-200 hover:border-white hover:text-white transition-colors"
-                      >
-                        <Mail className="h-3.5 w-3.5" />
-                        <span>Open Mail App</span>
-                      </a>
-                    </div>
-                  </div>
+                  </motion.div>
                 )}
 
                 <button
