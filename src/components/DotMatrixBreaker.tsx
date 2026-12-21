@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { RotateCcw, Sparkles } from 'lucide-react'
+import { useTheme } from '@/lib/theme'
 
 interface DotParticle {
   homeX: number
@@ -32,6 +33,12 @@ export function DotMatrixBreaker() {
   const particlesRef = useRef<DotParticle[]>([])
   const pointerRef = useRef({ x: -9999, y: -9999, active: false })
   const [shatteredCount, setShatteredCount] = useState(0)
+  const { themeMeta } = useTheme()
+  const colorsRef = useRef({ dot: themeMeta.dotColor, accentRgb: themeMeta.accentRgb })
+
+  useEffect(() => {
+    colorsRef.current = { dot: themeMeta.dotColor, accentRgb: themeMeta.accentRgb }
+  }, [themeMeta])
 
   const buildParticles = useCallback((width: number, height: number) => {
     const particles: DotParticle[] = []
@@ -157,9 +164,9 @@ export function DotMatrixBreaker() {
         }
 
         if (p.hitEnergy > 0.14) {
-          ctx.fillStyle = `rgba(255, 59, 29, ${Math.min(1, 0.4 + p.hitEnergy)})`
+          ctx.fillStyle = `rgba(${colorsRef.current.accentRgb}, ${Math.min(1, 0.4 + p.hitEnergy)})`
         } else {
-          ctx.fillStyle = '#ffffff'
+          ctx.fillStyle = colorsRef.current.dot
         }
         ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size)
       }

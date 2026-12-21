@@ -17,6 +17,7 @@ interface PixelAssemblePortraitProps {
   src: string
   assembling: boolean
   triggerKey: number
+  sparkRgb?: string
   onAssembleComplete: () => void
 }
 
@@ -24,6 +25,7 @@ export function PixelAssemblePortrait({
   src,
   assembling,
   triggerKey,
+  sparkRgb = '255, 59, 29',
   onAssembleComplete,
 }: PixelAssemblePortraitProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -173,7 +175,7 @@ export function PixelAssemblePortrait({
           const alpha = Math.min(1, local * 1.45) * verticalFade * 0.9
 
           if (p.spark && local > 0.15 && local < 0.72) {
-            ctx.fillStyle = `rgba(255, 59, 29, ${Math.min(1, alpha * 0.85)})`
+            ctx.fillStyle = `rgba(${sparkRgb}, ${Math.min(1, alpha * 0.85)})`
           } else {
             ctx.fillStyle = `rgba(${p.luma}, ${p.luma}, ${p.luma}, ${alpha})`
           }
@@ -211,7 +213,7 @@ export function PixelAssemblePortrait({
       cancelled = true
       cancelAnimationFrame(rafId)
     }
-  }, [assembling, triggerKey, src])
+  }, [assembling, triggerKey, src, sparkRgb])
 
   return (
     <canvas

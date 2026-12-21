@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { ThemeProvider } from '@/components/ThemeProvider'
 
 export const metadata: Metadata = {
   title: 'Deepak Singh | AI / ML Developer',
@@ -46,9 +47,9 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" data-theme="obsidian" suppressHydrationWarning>
       <body className="bg-black text-white antialiased selection:bg-[#ff3b1d]/35 selection:text-white">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   )

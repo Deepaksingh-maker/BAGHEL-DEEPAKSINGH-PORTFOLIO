@@ -310,10 +310,15 @@ export function AnimatedProjectStage({
       {/* Ambient Bottom Gradient + Type / Host Footer Pills */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
       <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-xs pointer-events-none">
-        <span className="rounded-full bg-black/75 border border-white/15 px-3 py-1 text-zinc-200 backdrop-blur-sm">
+        <span
+          data-keep-dark="true"
+          className="rounded-full bg-black/75 border border-white/15 px-3 py-1 text-zinc-200 backdrop-blur-sm"
+        >
           {type}
         </span>
-        <span className="text-[#ff3b1d] font-bold">{hostTag}</span>
+        <span className="rounded-full bg-black/65 px-2.5 py-0.5 text-[#ff3b1d] font-bold backdrop-blur-sm">
+          {hostTag}
+        </span>
       </div>
     </div>
   )
