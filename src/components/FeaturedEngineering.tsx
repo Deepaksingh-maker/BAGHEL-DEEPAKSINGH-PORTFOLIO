@@ -34,7 +34,7 @@ export function FeaturedEngineering({ onOpenModal }: FeaturedEngineeringProps) {
   return (
     <section
       id="projects"
-      className="relative w-full border-t border-white/10 bg-black py-24 sm:py-32"
+      className="relative w-full border-t border-white/10 bg-transparent py-24 sm:py-32"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         {/* Section Header + Category Filters */}

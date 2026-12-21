@@ -6,7 +6,7 @@ import { experiments } from '@/data/projects'
 
 export function IntroSection() {
   return (
-    <section id="intro" className="relative w-full border-t border-white/10 bg-black py-24 sm:py-32">
+    <section id="intro" className="relative w-full border-t border-white/10 bg-transparent py-24 sm:py-32">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         {/* Left Oversized Heading */}
         <motion.div

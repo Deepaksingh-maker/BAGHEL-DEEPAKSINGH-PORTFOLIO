@@ -14,7 +14,11 @@ const START_WORD = 'PORTFOLIO   '
 const TARGET_WORD = 'DEEPAK SINGH'
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 
-export function KineticHero() {
+interface KineticHeroProps {
+  onPhaseChange?: (settled: boolean) => void
+}
+
+export function KineticHero({ onPhaseChange }: KineticHeroProps) {
   const [phase, setPhase] = useState<'dot' | 'morph' | 'assemble' | 'settled'>('dot')
   const [displayChars, setDisplayChars] = useState<string[]>(START_WORD.trimEnd().split(''))
   const [replayKey, setReplayKey] = useState(0)
@@ -99,6 +103,10 @@ export function KineticHero() {
   const showPixels = phase === 'assemble'
   const isSettled = phase === 'settled'
 
+  useEffect(() => {
+    onPhaseChange?.(isSettled)
+  }, [isSettled, onPhaseChange])
+
   const portraitStageContent = (
     <>
       {/* Mystery "?" Placeholder during Intro Animation -> Pixel-By-Pixel Portrait Assembly */}
@@ -152,7 +160,7 @@ export function KineticHero() {
         transition={{ duration: showPixels ? 0.35 : 0.95, ease: [0.22, 1, 0.36, 1] }}
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
       >
-        <div className="relative h-full w-full max-w-[1180px]">
+        <div className="relative h-full w-full">
           <PixelAssemblePortrait
             src="/images/deepak_hero.jpg"
             assembling={showPixels}
@@ -160,8 +168,7 @@ export function KineticHero() {
             sparkRgb={themeMeta.accentRgb}
             onAssembleComplete={handleAssembleComplete}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
         </div>
       </motion.div>
 
@@ -175,17 +182,16 @@ export function KineticHero() {
         transition={{ duration: isSettled ? 0.95 : 0.15, ease: [0.22, 1, 0.36, 1] }}
         className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
       >
-        <div className="relative h-full w-full max-w-[1180px]">
+        <div className="relative h-full w-full">
           <Image
             src="/images/deepak_hero.jpg"
             alt="Deepak Singh black-shade monochrome portrait"
             fill
             priority
-            sizes="(max-width: 1200px) 100vw, 1180px"
+            sizes="100vw"
             className="object-cover object-[50%_22%] contrast-[1.2] brightness-[0.8] grayscale"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/30 to-black" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/75" />
         </div>
       </motion.div>
     </>

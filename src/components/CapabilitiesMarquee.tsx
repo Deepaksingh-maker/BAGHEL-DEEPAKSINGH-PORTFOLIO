@@ -35,7 +35,7 @@ export function CapabilitiesMarquee() {
   const rowTwo = technologies.slice(midpoint)
 
   return (
-    <section id="services" className="relative w-full border-t border-white/10 bg-black py-20 sm:py-28 overflow-hidden">
+    <section id="services" className="relative w-full border-t border-white/10 bg-transparent py-20 sm:py-28 overflow-hidden">
       {/* 1. Dual-Row Opposing Tech Stack Marquee */}
       <div className="marquee-wrap space-y-3.5 pb-20 border-b border-white/10">
         <div className="overflow-hidden">

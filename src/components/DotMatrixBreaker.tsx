@@ -198,7 +198,7 @@ export function DotMatrixBreaker() {
   return (
     <section
       id="play"
-      className="relative w-full border-t border-white/10 bg-black py-24 sm:py-32"
+      className="relative w-full border-t border-white/10 bg-transparent py-24 sm:py-32"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 text-center">
         <div className="font-mono text-xs font-bold tracking-[0.28em] text-[#ff3b1d] uppercase">

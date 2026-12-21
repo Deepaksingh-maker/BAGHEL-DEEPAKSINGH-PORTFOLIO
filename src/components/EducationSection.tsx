@@ -8,7 +8,7 @@ export function EducationSection() {
   return (
     <section
       id="education"
-      className="relative w-full border-t border-white/10 bg-black py-16 sm:py-28"
+      className="relative w-full border-t border-white/10 bg-transparent py-16 sm:py-28"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
         {/* Left Academic Heading */}

@@ -119,7 +119,7 @@ export function EditorialContact() {
   return (
     <section
       id="contact"
-      className="relative w-full border-t border-white/10 bg-black pt-24 pb-12 sm:pt-32"
+      className="relative w-full border-t border-white/10 bg-transparent pt-24 pb-12 sm:pt-32"
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pb-20 border-b border-white/10">
