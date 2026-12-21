@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, Menu, Moon, Sun, X } from 'lucide-react'
 import { scrollToSection } from '@/lib/scroll'
 import { PORTFOLIO_THEMES, useTheme } from '@/lib/theme'
 
@@ -17,10 +17,33 @@ const navItems = [
 
 export function KineticHeader() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [themeOpen, setThemeOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
   const { theme, setTheme } = useTheme()
+
+  useEffect(() => {
+    if (!themeOpen) return
+
+    const handleOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setThemeOpen(false)
+      }
+    }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setThemeOpen(false)
+    }
+
+    document.addEventListener('mousedown', handleOutside)
+    window.addEventListener('keydown', handleEsc)
+    return () => {
+      document.removeEventListener('mousedown', handleOutside)
+      window.removeEventListener('keydown', handleEsc)
+    }
+  }, [themeOpen])
 
   const handleNav = (href: string) => {
     setMobileOpen(false)
+    setThemeOpen(false)
     scrollToSection(href, -64)
   }
 
@@ -51,39 +74,67 @@ export function KineticHeader() {
           ))}
         </nav>
 
-        {/* Theme Switcher Pill Group + Mobile Menu Button */}
+        {/* Single Moon Theme Icon + Dropdown Menu + Mobile Toggle */}
         <div className="flex items-center gap-2.5">
-          <div
-            role="group"
-            aria-label="Theme Switcher"
-            className="flex items-center gap-1 rounded-full border border-white/15 bg-[#09090b] px-1.5 py-1"
-          >
-            {PORTFOLIO_THEMES.map((item) => {
-              const active = theme === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTheme(item.id)}
-                  aria-pressed={active}
-                  title={`${item.label} theme`}
-                  aria-label={`Switch to ${item.label} theme`}
-                  className={`flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-xs font-semibold transition-colors ${
-                    active
-                      ? 'bg-white/15 text-white border border-white/25'
-                      : 'text-zinc-400 hover:text-white'
-                  }`}
-                >
-                  <span
-                    className="h-3 w-3 rounded-full border border-white/30 shrink-0"
-                    style={{
-                      background: `linear-gradient(135deg, ${item.swatch} 55%, ${item.accentHex} 55%)`,
-                    }}
-                  />
-                  <span className="hidden sm:inline">{item.label}</span>
-                </button>
-              )
-            })}
+          <div ref={dropdownRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setThemeOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={themeOpen}
+              aria-label="Choose theme"
+              title="Change Theme"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-[#ff3b1d] hover:text-[#ff3b1d] transition-colors"
+            >
+              {theme === 'light' ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+
+            {themeOpen && (
+              <div
+                role="menu"
+                aria-label="Theme Options"
+                className="absolute right-0 mt-2 w-44 rounded-xl border border-white/15 bg-[#09090b] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.65)]"
+              >
+                <div className="px-2.5 py-1.5 font-mono text-xs tracking-wider text-zinc-500 uppercase">
+                  Select Theme
+                </div>
+                {PORTFOLIO_THEMES.map((item) => {
+                  const active = theme === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      onClick={() => {
+                        setTheme(item.id)
+                        setThemeOpen(false)
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 font-mono text-xs font-semibold transition-colors ${
+                        active
+                          ? 'bg-white/15 text-white'
+                          : 'text-zinc-400 hover:bg-white/5 hover:text-white'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-white/30 shrink-0"
+                          style={{
+                            background: `linear-gradient(135deg, ${item.swatch} 55%, ${item.accentHex} 55%)`,
+                          }}
+                        />
+                        <span>{item.label}</span>
+                      </span>
+                      {active && <Check className="h-3.5 w-3.5 text-[#ff3b1d]" />}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
 
           <button
